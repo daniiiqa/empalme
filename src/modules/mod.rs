@@ -8,6 +8,7 @@ pub mod battery;
 pub mod bluetooth;
 pub mod clock;
 pub mod idle;
+pub mod machin;
 pub mod network;
 pub mod notifications;
 pub mod picha;
@@ -152,6 +153,7 @@ pub fn make(name: &str, conf: Conf, ctx: &Ctx) -> Option<Box<dyn Module>> {
         "visualizer" => Box::new(visualizer::Visualizer::new(conf, ctx.tx.clone())),
         "recorder" => Box::new(recorder::Recorder::new(conf)),
         "picha" => Box::new(picha::Picha::new(conf)),
+        "machin" => Box::new(machin::Machin::new(conf)),
         "notifications" => Box::new(notifications::Notifications::new(conf)),
         "idle" | "idle_inhibitor" => Box::new(idle::Idle::new(conf, ctx.idle.clone())),
         _ => return None,
