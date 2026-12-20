@@ -995,6 +995,13 @@ impl App {
     fn reload(&mut self, new_bar: bool) {
         if new_bar {
             self.bar = bar::load();
+            // un look sin barra (o de vuelta a uno con barra)
+            if self.bar.hidden != self.hidden {
+                self.hidden = self.bar.hidden;
+                if self.hidden {
+                    self.drop_outs();
+                }
+            }
             self.painter = Painter::sized(self.bar.font_size);
             let b = build(&self.bar, &Ctx { idle: self.idle.clone(), tx: self.tx.clone() });
             (self.modules, self.member, self.drawers, self.names, self.pills) = (b.modules, b.member, b.drawers, b.names, b.pills);
@@ -1064,6 +1071,7 @@ fn run() -> Result<(), String> {
     let ctx = Ctx { idle: idle.clone(), tx: tx.clone() };
     let built = build(&bar, &ctx);
     let built_sizes = built.sizes.clone();
+    let bar_hidden = bar.hidden;
     let mut app = App {
         registry: RegistryState::new(&globals),
         seat: SeatState::new(&globals, &qh),
@@ -1092,7 +1100,7 @@ fn run() -> Result<(), String> {
         bar,
         idle,
         tx,
-        hidden: false,
+        hidden: bar_hidden,
         idle_mgr: globals.bind::<ZwpIdleInhibitManagerV1, _, _>(&qh, 1..=1, ()).ok(),
         inhibitor: None,
         qh,

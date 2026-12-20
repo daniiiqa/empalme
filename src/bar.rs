@@ -51,6 +51,9 @@ pub struct Bar {
     pub pill: Value,
     /// `[bar.sections.left|center|right]`: la caja de cada sección
     pub sections: Value,
+    /// sin barra: `hidden = true` en el look o en la forma de uso (uso.json);
+    /// SIGUSR1 la enseña igual
+    pub hidden: bool,
 }
 
 impl Default for Bar {
@@ -78,6 +81,7 @@ impl Default for Bar {
             boxed: Value::Null,
             pill: Value::Null,
             sections: Value::Null,
+            hidden: false,
         }
     }
 }
@@ -93,8 +97,15 @@ pub fn stamp() -> Option<SystemTime> {
     std::fs::metadata(path()).and_then(|m| m.modified()).ok()
 }
 
+/// La forma de uso de discada (Uso.sh escribe `empalme/uso.json`): con
+/// `"hidden": true` no hay barra (anillos), sea cual sea el look.
+fn uso_sin_barra() -> bool {
+    let p = path().with_file_name("uso.json");
+    std::fs::read_to_string(p).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok()).and_then(|v| v["hidden"].as_bool()).unwrap_or(false)
+}
+
 pub fn load() -> Bar {
-    let mut b = Bar::default();
+    let mut b = Bar { hidden: uso_sin_barra(), ..Bar::default() };
     let Ok(text) = std::fs::read_to_string(path()) else { return b };
     let Ok(v) = serde_json::from_str::<Value>(&text) else { return b };
     let list = |k: &str| v[k].as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect());
@@ -134,5 +145,6 @@ pub fn load() -> Bar {
     b.boxed = v["box"].clone();
     b.pill = v["pill"].clone();
     b.sections = v["sections"].clone();
+    b.hidden = v["hidden"].as_bool().unwrap_or(false) || uso_sin_barra();
     b
 }

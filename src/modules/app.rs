@@ -46,6 +46,11 @@ impl App {
         App { slot: slot.to_string(), conf, now: read(slot) }
     }
 
+    /// Qué tanto se ve una app fijada que está cerrada: `closed-opacity`.
+    fn cerrada(&self) -> f32 {
+        self.conf.0["closed-opacity"].as_f64().unwrap_or(0.45).clamp(0.0, 1.0) as f32
+    }
+
     fn fg(&self, look: &Look) -> Color {
         self.conf.str("color").and_then(|c| color(look, &c)).unwrap_or(look.theme.fg)
     }
@@ -58,15 +63,15 @@ impl Module for App {
         }
         let mut fg = self.fg(look);
         if self.now.closed {
-            // opacity: 0.45 del CSS de los looks
-            fg = color(look, &mix(fg, look.theme.base, 0.45)).unwrap_or(fg);
+            // `closed-opacity` del look (0.45 si no dice)
+            fg = color(look, &mix(fg, look.theme.base, self.cerrada())).unwrap_or(fg);
         }
         let text = self.now.text.replace('&', "&amp;").replace('<', "&lt;");
         show(look, &text, &[], Style::new().fg(fg))
     }
 
     fn opacity(&self) -> f32 {
-        if self.now.closed { 0.45 } else { 1.0 }
+        if self.now.closed { self.cerrada() } else { 1.0 }
     }
 
     fn tooltip(&self, _: &Look) -> Option<String> {

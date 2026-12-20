@@ -9,6 +9,7 @@ pub mod bluetooth;
 pub mod clock;
 pub mod idle;
 pub mod machin;
+pub mod marquesina;
 pub mod network;
 pub mod notifications;
 pub mod picha;
@@ -150,6 +151,7 @@ pub fn make(name: &str, conf: Conf, ctx: &Ctx) -> Option<Box<dyn Module>> {
         "bluetooth" => Box::new(bluetooth::Bluetooth::new(conf)),
         "power" => Box::new(power::Power::new(conf)),
         "text" => Box::new(text::Text::new(conf)),
+        "marquesina" => Box::new(marquesina::Marquesina::new(conf)),
         "visualizer" => Box::new(visualizer::Visualizer::new(conf, ctx.tx.clone())),
         "recorder" => Box::new(recorder::Recorder::new(conf)),
         "picha" => Box::new(picha::Picha::new(conf)),
